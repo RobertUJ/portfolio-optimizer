@@ -1,9 +1,8 @@
 name: CI
 
+# Runs once per pull request; deploy.yml reuses it on main before deploying.
 on:
   pull_request:
-  push:
-    branches-ignore: [main]
   workflow_call:
 
 permissions:
