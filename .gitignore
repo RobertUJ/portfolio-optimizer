@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project
+.idea/
+cdk.out/
+cdk-outputs.json

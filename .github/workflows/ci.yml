@@ -1,0 +1,44 @@
+name: CI
+
+# Runs once per pull request; deploy.yml reuses it on main before deploying.
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen --all-groups
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format
+        run: uv run ruff format --check .
+
+      - name: Type check
+        run: uv run mypy
+
+      - name: Tests
+        run: uv run pytest
+
+      - name: Build container image
+        run: docker build --platform linux/amd64 -t portfolio-optimizer:ci .
+
+      # Node.js comes preinstalled on GitHub's Ubuntu runners; the CDK CLI runs through npx.
+      - name: Synthesize infrastructure
+        run: npx --yes aws-cdk@2.1150.0 synth --quiet

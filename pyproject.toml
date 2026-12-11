@@ -1,0 +1,66 @@
+[project]
+name = "portfolio-optimizer"
+version = "0.1.0"
+description = "Portfolio optimization service (Markowitz and CVaR) exposed as a REST API"
+readme = "README.md"
+authors = [
+    { name = "Roberto Urita Jimenez", email = "robertuj@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "cvxpy>=1.9.4",
+    "fastapi>=0.167.0",
+    "jinja2>=3.1.6",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pydantic>=2.14.4",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.56.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.7,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "mypy>=2.4.1",
+    "pandas-stubs>=3.1.2.261202",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+]
+infra = [
+    "aws-cdk-lib>=2.278.0",
+    "constructs>=10.8.1",
+]
+
+[tool.uv]
+# infra is a default group so mypy can check infra/ after a plain `uv sync`; the image uses --no-default-groups.
+default-groups = ["dev", "infra"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ANN", "C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 6
+
+[tool.mypy]
+strict = true
+files = ["src", "infra"]
+
+# cvxpy ships partial annotations that miss its public functions (cp.sum, cp.norm): treat it as untyped.
+[[tool.mypy.overrides]]
+module = ["cvxpy", "cvxpy.*"]
+follow_imports = "skip"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--cov=portfolio_optimizer.domain --cov=portfolio_optimizer.application --cov=portfolio_optimizer.adapters.outbound --cov-report=term-missing --cov-fail-under=90"
