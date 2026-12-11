@@ -1,6 +1,7 @@
 """CDK entry point (see cdk.json).
 
-Context: github_repo ("owner/name", set in cdk.json) and, when the account already has a
+Context: github_repo (set in cdk.json: "owner/name", or "owner@id/name@id" when the repository
+uses GitHub's immutable OIDC subject, see README section 7) and, when the account already has a
 GitHub OIDC provider, oidc_provider_arn (pass it with -c oidc_provider_arn=<arn>).
 """
 
