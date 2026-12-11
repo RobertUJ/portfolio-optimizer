@@ -107,3 +107,34 @@ def test_health(client: TestClient) -> None:
 def test_unknown_route_uses_the_error_format(client: TestClient) -> None:
     response = client.get("/nope")
     assert (response.status_code, response.json()["error"]["code"]) == (404, "HTTP_ERROR")
+
+
+@pytest.mark.parametrize("value", ["1e307", "101.25"])  # overflow, and prices instead of returns
+def test_implausible_returns_are_422(client: TestClient, value: str) -> None:
+    rows = "".join(f"2024-01-{d:02d},{value},0.001\n" for d in range(1, 31))
+    response = post(client, (",A,B\n" + rows).encode(), risk_level="1.0", max_weight="1.0")
+    assert (response.status_code, response.json()["error"]["code"]) == (
+        422,
+        "INVALID_RETURNS_DATA",
+    )
+
+
+def test_unexpected_errors_keep_the_error_format(sample_csv_bytes: bytes) -> None:
+    class Broken:
+        models = ("markowitz",)
+
+        def execute(self, command: OptimizePortfolioCommand) -> OptimizationResult:
+            raise ValueError("boom")
+
+    app = create_app()
+    app.dependency_overrides[get_use_case] = Broken
+    client = TestClient(app, raise_server_exceptions=False)
+    response = post(client, sample_csv_bytes, risk_level="1.0", max_weight="0.15")
+    assert (response.status_code, response.json()["error"]["code"]) == (500, "INTERNAL_ERROR")
+    assert "boom" not in response.text
+    ui = client.post(
+        "/ui/optimize",
+        files={"file": ("r.csv", sample_csv_bytes, "text/csv")},
+        data={"risk_level": "1.0", "max_weight": "0.15"},
+    )
+    assert ui.status_code == 200 and 'role="alert"' in ui.text

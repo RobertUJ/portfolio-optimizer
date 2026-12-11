@@ -9,6 +9,9 @@ from numpy.typing import NDArray
 from portfolio_optimizer.domain.errors import InvalidMaxWeight, InvalidReturnsData, InvalidRiskLevel
 
 WEIGHT_DECIMALS = 6
+# A simple daily return cannot lose more than everything, and +1000 % in a day means prices.
+MIN_DAILY_RETURN = -1.0
+MAX_DAILY_RETURN = 10.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +70,11 @@ def _check_values(values: NDArray[np.float64], n_assets: int) -> None:
         raise InvalidReturnsData("no complete rows of returns were found")
     if not np.isfinite(values).all():
         raise InvalidReturnsData("returns must be finite numbers")
+    if values.min() < MIN_DAILY_RETURN or values.max() > MAX_DAILY_RETURN:
+        raise InvalidReturnsData(
+            f"daily returns must be decimals between {MIN_DAILY_RETURN} and {MAX_DAILY_RETURN} "
+            "(0.01 = 1 %); the file looks like prices or percentages, not returns"
+        )
 
 
 @dataclass(frozen=True, slots=True)

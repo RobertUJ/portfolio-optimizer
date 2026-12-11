@@ -63,3 +63,14 @@ def test_weights_from_raw_clips_negatives_and_rounds_to_six_decimals() -> None:
 def test_weights_requires_one_value_per_ticker() -> None:
     with pytest.raises(ValueError):
         Weights(("A", "B"), (1.0,))
+
+
+@pytest.mark.parametrize("value", [-1.0000001, 10.0000001, 1e12, 1e307])
+def test_asset_returns_rejects_implausible_daily_returns(value: float) -> None:
+    with pytest.raises(InvalidReturnsData, match="prices"):
+        AssetReturns(("A", "B"), np.array([[0.01, value], [0.02, 0.01]]))
+
+
+@pytest.mark.parametrize("value", [-1.0, 10.0])
+def test_asset_returns_accepts_extreme_but_possible_returns(value: float) -> None:
+    assert AssetReturns(("A", "B"), np.array([[0.01, value]])).n_assets == 2

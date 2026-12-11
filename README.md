@@ -27,7 +27,7 @@ curl -X POST https://<URL>/optimize-portfolio \
 | `GET /docs` | Documentación OpenAPI generada por FastAPI. |
 | `GET /health` | Verificación de salud. |
 
-La respuesta incluye todos los tickers del CSV, en su orden, con pesos redondeados a 6 decimales. Los errores llevan siempre la forma `{"error": {"code": "...", "message": "..."}}`: 422 para errores de negocio (parámetros fuera de rango, CSV inválido, restricciones imposibles), 413 para archivos de más de 4 MB y 500 si el solver falla.
+La respuesta incluye todos los tickers del CSV, en su orden, con pesos redondeados a 6 decimales. Los errores llevan siempre la forma `{"error": {"code": "...", "message": "..."}}`: 422 para errores de negocio (parámetros fuera de rango, CSV inválido, restricciones imposibles), 413 para archivos de más de 4 MB y 500 si el solver falla o hay un error inesperado. Los retornos deben ser decimales diarios entre -1 y 10: un archivo de precios o de porcentajes se rechaza con 422.
 
 ## 2. Método de optimización y por qué
 

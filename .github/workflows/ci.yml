@@ -42,4 +42,4 @@ jobs:
 
       # Node.js comes preinstalled on GitHub's Ubuntu runners; the CDK CLI runs through npx.
       - name: Synthesize infrastructure
-        run: npx --yes aws-cdk synth --quiet
+        run: npx --yes aws-cdk@2.1150.0 synth --quiet

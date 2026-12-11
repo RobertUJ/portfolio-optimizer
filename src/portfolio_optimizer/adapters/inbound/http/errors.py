@@ -45,9 +45,15 @@ async def _http_error(request: Request, exc: Exception) -> Response:
     return error_response(request, exc.status_code, "HTTP_ERROR", str(exc.detail))
 
 
+async def _unexpected(request: Request, exc: Exception) -> Response:
+    # The traceback still reaches the logs; the client gets the usual shape without internals.
+    return error_response(request, 500, "INTERNAL_ERROR", "unexpected error, please try again")
+
+
 def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(DomainError, _domain_error)
     app.add_exception_handler(OptimizationFailed, _optimization_failed)
     app.add_exception_handler(FileTooLarge, _file_too_large)
     app.add_exception_handler(RequestValidationError, _invalid_request)
     app.add_exception_handler(StarletteHTTPException, _http_error)
+    app.add_exception_handler(Exception, _unexpected)
