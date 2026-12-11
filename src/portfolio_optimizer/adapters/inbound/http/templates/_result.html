@@ -1,0 +1,21 @@
+<h2>Resultado: {{ label }}</h2>
+<dl class="metrics">
+  <div><dt>Retorno esperado anual</dt><dd>{{ "%.2f %%"|format(result.metrics.expected_annual_return * 100) }}</dd></div>
+  <div><dt>Volatilidad anual</dt><dd>{{ "%.2f %%"|format(result.metrics.annual_volatility * 100) }}</dd></div>
+  <div><dt>CVaR diario 95 %</dt><dd>{{ "%.2f %%"|format(result.metrics.daily_cvar_95 * 100) }}</dd></div>
+</dl>
+<table class="weights">
+  <caption>Pesos óptimos, de mayor a menor</caption>
+  <thead><tr><th scope="col">Activo</th><th scope="col">Peso</th></tr></thead>
+  <tbody>
+    {% for ticker, weight in rows %}
+    <tr>
+      <th scope="row">{{ ticker }}</th>
+      <td>
+        <span class="bar" aria-hidden="true" style="width: {{ '%.1f'|format(weight / top * 100) }}%"></span>
+        <span class="value">{{ "%.2f %%"|format(weight * 100) }}</span>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>

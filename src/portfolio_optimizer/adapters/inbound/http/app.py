@@ -4,8 +4,9 @@ import logging
 import sys
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
-from portfolio_optimizer.adapters.inbound.http import api
+from portfolio_optimizer.adapters.inbound.http import api, ui
 from portfolio_optimizer.adapters.inbound.http.errors import register_error_handlers
 
 
@@ -28,6 +29,8 @@ def create_app() -> FastAPI:
     )
     register_error_handlers(app)
     app.include_router(api.router)
+    app.include_router(ui.router)
+    app.mount("/static", StaticFiles(directory=ui.STATIC_DIRECTORY), name="static")
     return app
 
 

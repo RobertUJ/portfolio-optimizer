@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimizador de portafolios</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Optimizador de portafolios</h1>
+    <p class="intro">
+      Sube un CSV de retornos diarios (primera columna la fecha, una columna por ticker) y
+      obtén los pesos que maximizan el retorno esperado sin pasar del riesgo y del peso máximo.
+    </p>
+
+    <form hx-post="/ui/optimize" hx-encoding="multipart/form-data" hx-target="#result"
+          hx-indicator="#working">
+      <div class="field">
+        <label for="file">Archivo CSV de retornos</label>
+        <input id="file" name="file" type="file" accept=".csv,text/csv" required>
+      </div>
+
+      <div class="field">
+        <label for="model">Modelo</label>
+        <select id="model" name="model">
+          {% for name in models %}
+          <option value="{{ name }}"{% if name == default_model %} selected{% endif %}>{{ labels.get(name, name) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="risk_level">Riesgo máximo</label>
+        <input id="risk_level" name="risk_level" type="number" step="any" min="0" value="0.15"
+               required aria-describedby="risk_help">
+        <p id="risk_help" class="help">
+          Markowitz: volatilidad anual, por ejemplo 0.15. CVaR: pérdida diaria promedio en el
+          peor 5 % de los días, por ejemplo 0.025.
+        </p>
+      </div>
+
+      <div class="field">
+        <label for="max_weight">Peso máximo por activo</label>
+        <input id="max_weight" name="max_weight" type="number" step="any" min="0" max="1"
+               value="0.15" required>
+      </div>
+
+      <button type="submit">Optimizar</button>
+      <span id="working" class="htmx-indicator" role="status">Optimizando…</span>
+    </form>
+
+    <section id="result" aria-live="polite"></section>
+
+    <p class="footer"><a href="/docs">Documentación de la API</a></p>
+  </main>
+</body>
+</html>

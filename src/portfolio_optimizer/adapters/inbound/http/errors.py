@@ -6,11 +6,14 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from portfolio_optimizer.adapters.inbound.http.schemas import ErrorDetail, ErrorResponse
+from portfolio_optimizer.adapters.inbound.http.ui import render_error
 from portfolio_optimizer.adapters.inbound.http.uploads import FileTooLarge
 from portfolio_optimizer.domain.errors import DomainError, OptimizationFailed
 
 
 def error_response(request: Request, status_code: int, code: str, message: str) -> Response:
+    if request.url.path.startswith("/ui/"):
+        return render_error(request, message)
     body = ErrorResponse(error=ErrorDetail(code=code, message=message))
     return JSONResponse(body.model_dump(), status_code=status_code)
 
