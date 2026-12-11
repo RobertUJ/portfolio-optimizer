@@ -13,7 +13,7 @@ from portfolio_optimizer.domain.errors import DomainError, OptimizationFailed
 
 def error_response(request: Request, status_code: int, code: str, message: str) -> Response:
     if request.url.path.startswith("/ui/"):
-        return render_error(request, message)
+        return render_error(request, status_code, message)
     body = ErrorResponse(error=ErrorDetail(code=code, message=message))
     return JSONResponse(body.model_dump(), status_code=status_code)
 

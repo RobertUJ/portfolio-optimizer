@@ -30,6 +30,10 @@ def test_page_has_an_accessible_htmx_form(client: TestClient) -> None:
     assert "/static/htmx.min.js" in html
 
 
+def test_page_ships_htmx_4(client: TestClient) -> None:
+    assert 'version="4.' in client.get("/static/htmx.min.js").text
+
+
 def test_static_assets_are_served(client: TestClient) -> None:
     assert client.get("/static/htmx.min.js").status_code == 200
     assert client.get("/static/styles.css").status_code == 200
@@ -49,13 +53,13 @@ def test_result_fragment_shows_metrics_and_sorted_weights(
     assert "<html" not in html  # it is a fragment
 
 
-def test_business_error_is_a_fragment_htmx_will_swap(
+def test_business_error_is_a_fragment_with_its_real_status(
     client: TestClient, sample_csv_bytes: bytes
 ) -> None:
     response = post_ui(
         client, sample_csv_bytes, risk_level="1.0", max_weight="0.05", model="markowitz"
     )
-    assert response.status_code == 200
+    assert response.status_code == 422  # htmx 4 swaps 4xx responses
     assert 'role="alert"' in response.text and "<table" not in response.text
 
 

@@ -151,7 +151,7 @@ Arquitectura hexagonal: el dominio y el caso de uso no importan cvxpy, pandas ni
 
 Los errores de negocio son excepciones de dominio con un código estable (`domain/errors.py`), traducidas a HTTP en un solo lugar (`adapters/inbound/http/errors.py`).
 
-La página usa htmx 2.0.11, servido desde `static/`.
+La página usa htmx 4.0.2, servido desde `static/`.
 
 ## 9. Arquitectura para producción
 

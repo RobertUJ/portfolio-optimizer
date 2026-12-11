@@ -137,4 +137,4 @@ def test_unexpected_errors_keep_the_error_format(sample_csv_bytes: bytes) -> Non
         files={"file": ("r.csv", sample_csv_bytes, "text/csv")},
         data={"risk_level": "1.0", "max_weight": "0.15"},
     )
-    assert ui.status_code == 200 and 'role="alert"' in ui.text
+    assert ui.status_code == 500 and 'role="alert"' in ui.text

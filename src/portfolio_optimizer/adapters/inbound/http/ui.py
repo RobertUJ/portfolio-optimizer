@@ -51,6 +51,8 @@ def optimize(
     return TEMPLATES.TemplateResponse(request, "_result.html", context)
 
 
-def render_error(request: Request, message: str) -> Response:
-    """htmx does not swap 4xx responses by default, so the page gets the error with a 200."""
-    return TEMPLATES.TemplateResponse(request, "_error.html", {"message": message})
+def render_error(request: Request, status_code: int, message: str) -> Response:
+    """htmx 4 swaps error responses too, so the fragment keeps the real status code."""
+    return TEMPLATES.TemplateResponse(
+        request, "_error.html", {"message": message}, status_code=status_code
+    )
