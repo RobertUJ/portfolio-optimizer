@@ -51,6 +51,11 @@ max-complexity = 6
 strict = true
 files = ["src"]
 
+# cvxpy ships partial annotations that miss its public functions (cp.sum, cp.norm): treat it as untyped.
+[[tool.mypy.overrides]]
+module = ["cvxpy", "cvxpy.*"]
+follow_imports = "skip"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
