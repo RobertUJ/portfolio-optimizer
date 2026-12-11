@@ -16,11 +16,11 @@ WORKDIR /app
 
 # Dependencies first, in their own layer: they change far less often than the code.
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN uv sync --frozen --no-default-groups --no-install-project
 
 COPY README.md ./
 COPY src ./src
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-default-groups
 
 EXPOSE 8080
 CMD ["/app/.venv/bin/uvicorn", "portfolio_optimizer.adapters.inbound.http.app:app", "--host", "0.0.0.0", "--port", "8080"]

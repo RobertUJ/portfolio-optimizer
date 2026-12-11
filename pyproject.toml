@@ -37,6 +37,10 @@ infra = [
     "constructs>=10.8.1",
 ]
 
+[tool.uv]
+# infra is a default group so mypy can check infra/ after a plain `uv sync`; the image uses --no-default-groups.
+default-groups = ["dev", "infra"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"
@@ -49,7 +53,7 @@ max-complexity = 6
 
 [tool.mypy]
 strict = true
-files = ["src"]
+files = ["src", "infra"]
 
 # cvxpy ships partial annotations that miss its public functions (cp.sum, cp.norm): treat it as untyped.
 [[tool.mypy.overrides]]

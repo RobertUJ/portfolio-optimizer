@@ -39,3 +39,7 @@ jobs:
 
       - name: Build container image
         run: docker build --platform linux/amd64 -t portfolio-optimizer:ci .
+
+      # Node.js comes preinstalled on GitHub's Ubuntu runners; the CDK CLI runs through npx.
+      - name: Synthesize infrastructure
+        run: npx --yes aws-cdk synth --quiet
