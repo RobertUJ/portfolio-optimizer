@@ -36,3 +36,6 @@ jobs:
 
       - name: Tests
         run: uv run pytest
+
+      - name: Build container image
+        run: docker build --platform linux/amd64 -t portfolio-optimizer:ci .
