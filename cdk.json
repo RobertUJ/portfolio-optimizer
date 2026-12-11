@@ -3,5 +3,7 @@
   "watch": {
     "include": ["infra/**", "src/**"]
   },
-  "context": {}
+  "context": {
+    "github_repo": "RobertUJ/portfolio-optimizer"
+  }
 }
