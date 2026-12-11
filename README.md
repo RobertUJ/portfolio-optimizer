@@ -4,12 +4,12 @@ Servicio en Python que recibe los retornos diarios de un universo de activos y d
 
 ## 1. Servicio y URL pública
 
-URL: `https://<PENDIENTE: URL del despliegue>`
+URL: `https://yt1ow23i6a.execute-api.us-east-1.amazonaws.com`
 
 La URL es `https://`: API Gateway no atiende HTTP sin cifrar. El `curl` del enunciado funciona cambiando solo la URL:
 
 ```bash
-curl -X POST https://<URL>/optimize-portfolio \
+curl -X POST https://yt1ow23i6a.execute-api.us-east-1.amazonaws.com/optimize-portfolio \
   -H "Content-Type: multipart/form-data" \
   -F "file=@data/returns.csv" \
   -F "risk_level=1.0" \
@@ -133,7 +133,7 @@ gh variable set AWS_DEPLOY_ROLE_ARN --body "<DeployRoleArn>"
 # 5. Integrar a main: deploy.yml despliega PortfolioOptimizerStack e imprime ServiceUrl
 ```
 
-El repositorio que puede desplegar se define en `cdk.json` (`github_repo`), y el rol solo confía en la rama `main` de ese repositorio.
+El repositorio que puede desplegar se define en `cdk.json` (`github_repo`), y el rol solo confía en la rama `main` de ese repositorio. Si el repositorio usa el subject OIDC inmutable de GitHub (`gh api repos/<owner>/<repo>/actions/oidc/customization/sub` devuelve `use_immutable_subject: true`), `github_repo` va en ese formato (`<owner>@<id>/<repo>@<id>`, el `sub_claim_prefix` sin `repo:`), o GitHub no podrá asumir el rol.
 
 ## 8. Diseño del código
 
